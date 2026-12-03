@@ -13,8 +13,8 @@
   background: transparent !important;
   font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
   display: flex !important;
-  flex-direction: var(--ymuc-dir, column);
-  align-items: var(--ymuc-align, flex-end);
+  flex-direction: var(--ymuc-dir, column) !important;
+  align-items: var(--ymuc-align, flex-end) !important;
   gap: 7px;
   pointer-events: none !important;
   max-width: calc(100vw - 32px);

@@ -88,6 +88,6 @@ main #ymuc-update-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--surface); border-radius: 16px; padding: 10px 10px 10px 14px; color: var(--muted); font-size: 13px;
 }
-main #ymuc-update-row button { min-height: 34px; padding: 0 14px; font-size: 13px; cursor: pointer; }
+main #ymuc-update-row button { flex: none; white-space: nowrap; min-height: 34px; height: auto; padding: 0 14px; font-size: 13px; cursor: pointer; }
 main #ymuc-update-row button.primary { background: var(--accent) !important; color: var(--ym-on-accent) !important; }
 main #ymuc-update-row span { min-width: 0; }
