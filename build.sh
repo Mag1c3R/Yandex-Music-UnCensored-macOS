@@ -1,13 +1,13 @@
 #!/bin/bash
 # Builds two apps from one universal binary and a .pkg installer:
 #   build/Яндекс Музыка UnCensored.app — запускатель: включает мод, открывает
-#                                         Яндекс Музыку и выключает мод после выхода
+#                                         Яндекс Музыку, виден в Доке, пока она открыта, и выключает мод после выхода
 #   build/YMUC Setup.app               — ручное управление модом + CLI
-#   build/YandexMusic-UnCensored-<v>.pkg
+#   build/Yandex-Music-UnCensored-macOS.pkg (stable name: the self-updater looks for it)
 # Needs Xcode Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="0.4.2.2"
+VERSION="0.4.2.3"
 LAUNCHER="Яндекс Музыка UnCensored.app"
 SETUP="YMUC Setup.app"
 rm -rf build && mkdir -p build/obj
@@ -37,6 +37,8 @@ make_app() { # $1 bundle name, $2 executable name, $3 bundle id, $4 icon variant
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   cp build/obj/ymuc "$app/Contents/MacOS/$2"
   cp -R payload "$app/Contents/Resources/payload"
+  # The mod reads its own version for the self-updater (payload/service/updater.cjs).
+  printf '{"version":"%s"}\n' "$VERSION" > "$app/Contents/Resources/payload/ymuc-version.json"
   find "$app" -name .DS_Store -delete
   make_icns "$4" "$app/Contents/Resources/AppIcon.icns"
   cat > "$app/Contents/Info.plist" <<PLIST
@@ -61,7 +63,7 @@ PLIST
   codesign --force --deep --sign - "$app" >/dev/null 2>&1
 }
 make_app "$LAUNCHER" "YMUC Launcher" "io.github.ymuc.launcher" launcher \
-  "<key>YMUCRole</key><string>launcher</string><key>LSUIElement</key><true/>"
+  "<key>YMUCRole</key><string>launcher</string>"
 make_app "$SETUP" "YMUC Setup" "io.github.ymuc.setup" setup ""
 ln -sf "$SETUP/Contents/MacOS/YMUC Setup" build/ymuc-setup
 
@@ -100,6 +102,6 @@ cat > build/obj/distribution.xml <<XML
 </installer-gui-script>
 XML
 productbuild --distribution build/obj/distribution.xml --resources build/obj/res --package-path build/obj \
-  "build/YandexMusic-UnCensored-$VERSION.pkg" >/dev/null
+  "build/Yandex-Music-UnCensored-macOS.pkg" >/dev/null
 echo "Готово:"
 ls -1 build | grep -v obj

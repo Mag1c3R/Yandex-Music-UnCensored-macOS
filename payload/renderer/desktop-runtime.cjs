@@ -32,7 +32,7 @@ function createDesktopChrome(api,location){
   const messageListeners=new Set(), storageListeners=new Set();
   const unavailable=()=>({ok:false,error:UNAVAILABLE});
   const safeApi=api&&typeof api.sendMessage==='function'&&typeof api.get==='function'&&typeof api.set==='function'&&typeof api.onChanged==='function';
-  const knownMessages=new Set(['catalog','search','audio','status','refresh','toggle']);
+  const knownMessages=new Set(['catalog','search','audio','status','refresh','toggle','app-update-status','app-update-check','app-update-install']);
   const notify=(patch,area='local')=>{
     if(area!=='local'||!patch||typeof patch!=='object')return;
     for(const fn of storageListeners){try{fn(patch,'local')}catch{}}

@@ -1,0 +1,50 @@
+name: Release
+
+# Push to main with a new VERSION in build.sh → the apps and the installer are built
+# on macOS and published as release v<VERSION> with the stable asset
+# Yandex-Music-UnCensored-macOS.pkg. Installed copies offer the update in the panel.
+on:
+  push:
+    branches: [main]
+    paths: ['build.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          v=$(sed -n 's/^VERSION="\(.*\)"$/\1/p' build.sh)
+          [[ "$v" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] || { echo "::error::bad VERSION '$v'"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "Release v$v already exists, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          ./build.sh
+          pkgutil --check-signature build/Yandex-Music-UnCensored-macOS.pkg || true
+          shasum -a 256 build/Yandex-Music-UnCensored-macOS.pkg | tee build/Yandex-Music-UnCensored-macOS.pkg.sha256
+
+      - name: Publish release
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          v=${{ steps.v.outputs.version }}
+          awk -v v="$v" '$0 ~ "^## "v"( |$)" {on=1; next} /^## / {if(on) exit} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Версия $v" > notes.md
+          gh release create "v$v" build/Yandex-Music-UnCensored-macOS.pkg build/Yandex-Music-UnCensored-macOS.pkg.sha256 \
+            --title "v$v" --notes-file notes.md --latest

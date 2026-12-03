@@ -2,44 +2,61 @@
 :host {
   all: initial;
   position: fixed !important;
-  top: 62px !important;
-  right: 16px !important;
+  /* Position comes from the draggable gear (bundle.cjs); default: top right. */
+  top: var(--ymuc-top, 88px) !important;
+  bottom: var(--ymuc-bottom, auto) !important;
+  right: var(--ymuc-right, 16px) !important;
+  left: var(--ymuc-left, auto) !important;
   z-index: 2147483647 !important;
   color-scheme: dark;
   color: #f3f2ef;
   background: transparent !important;
   font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
   display: flex !important;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: var(--ymuc-dir, column);
+  align-items: var(--ymuc-align, flex-end);
   gap: 7px;
   pointer-events: none !important;
   max-width: calc(100vw - 32px);
 }
 #ymuc-settings-toggle, #ymuc-settings-content { pointer-events: auto; }
+/* A single round gear; on hover (or keyboard focus, or while the panel is open)
+   it unfolds into a "UnCensored" pill. */
 #ymuc-settings-toggle {
-  border-radius: 9px;
-  height: 34px;
-  background: #101113;
-  border-color: #3a3f32;
-  color: #d9ff65;
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  height: 46px; min-width: 46px; padding: 0 11px; gap: 0;
+  border-radius: 999px;
+  background: rgba(28, 28, 28, .9);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: #fff;
   box-shadow: 0 4px 16px #0007;
-  padding: 0 11px;
-  font-size: 12px;
+  font: 600 14px/1 "YS Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: gap .22s ease, padding .22s ease, background .2s ease, color .2s ease;
 }
-#ymuc-settings-toggle:hover, #ymuc-settings-toggle[aria-expanded=true] {
-  border-color: #8ca844;
-  background: #24281b;
+#ymuc-settings-toggle svg { width: 22px; height: 22px; flex: none; fill: currentColor; transition: transform .4s ease; }
+#ymuc-settings-toggle .label {
+  display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+  transition: max-width .25s ease, opacity .2s ease;
 }
+#ymuc-settings-toggle:hover, #ymuc-settings-toggle:focus-visible, #ymuc-settings-toggle[aria-expanded=true] { gap: 8px; padding: 0 16px 0 11px; }
+#ymuc-settings-toggle:hover .label, #ymuc-settings-toggle:focus-visible .label, #ymuc-settings-toggle[aria-expanded=true] .label { max-width: 120px; opacity: 1; }
+#ymuc-settings-toggle:hover svg { transform: rotate(60deg); }
+#ymuc-settings-toggle:hover { background: rgba(40, 40, 40, .94); }
+#ymuc-settings-toggle[aria-expanded=true] { background: #ff0; color: #000; border-color: #ff0; }
+#ymuc-settings-toggle[data-dragging] { cursor: grabbing; gap: 0; padding: 0 11px; transition: none; box-shadow: 0 10px 28px #000a; }
+#ymuc-settings-toggle[data-dragging] .label { max-width: 0; opacity: 0; transition: none; }
+#ymuc-settings-toggle[data-dragging] svg { transform: rotate(90deg); }
 #ymuc-settings-content {
   width: min(348px, calc(100vw - 32px));
-  max-height: calc(100dvh - 112px);
+  max-height: var(--ymuc-room, calc(100dvh - 150px));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #3d4147 transparent;
   background: var(--bg);
   border: 1px solid var(--stroke);
-  border-radius: 13px;
+  border-radius: 16px;
   box-shadow: 0 14px 40px #000b;
 }
 #ymuc-settings-content main { width: 100%; padding: 12px; }
@@ -55,8 +72,8 @@
 #ymuc-settings-content .consent input { margin-top: 2px; accent-color: var(--accent); }
 #ymuc-settings-content .consent p { margin: 4px 0 0 22px; line-height: 1.35; }
 @media (max-width: 430px) {
-  :host { right: 8px !important; top: 58px !important; max-width: calc(100vw - 16px); }
-  #ymuc-settings-content { width: min(348px, calc(100vw - 16px)); max-height: calc(100dvh - 106px); }
+  :host { max-width: calc(100vw - 16px); }
+  #ymuc-settings-content { width: min(348px, calc(100vw - 16px)); max-height: var(--ymuc-room, calc(100dvh - 144px)); }
 }
 /* Native frameless Electron chrome may mark top areas as draggable. */
 :host, #ymuc-settings-toggle, #ymuc-settings-content, #ymuc-settings-content * {
