@@ -12,6 +12,8 @@
 - [Iakovyt/Yandex-Music-UnCensored-Desktop](https://github.com/Iakovyt/Yandex-Music-UnCensored-Desktop) — версия для Windows 0.4.2 beta, на которой основан этот порт;
 - [Iakovyt/Yandex-Music-UnCensored-Data](https://github.com/Iakovyt/Yandex-Music-UnCensored-Data) — каталог треков.
 
+База треков этой версии — [Mag1c3R/Yandex-Music-UnCensored-Data](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Data). Тот же мод для Windows — [Mag1c3R/Yandex-Music-UnCensored-Windows](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Windows).
+
 Код мода в папке `payload/` и тесты в `upstream-tests/` взяты из Windows-версии автора. В порте изменены только сочетание ⌘⇧U и объединённый тумблер «Антицензура + внешние источники». Новое в этом репозитории — всё, что нужно для macOS: патчер и установщик на Swift (`Sources/`), запускатель, иконки и сборка `.pkg`.
 
 Каталог треков собирают сторонние проекты [FckCensorData](https://github.com/Hazzz895/FckCensorData) и [FkCensorData](https://github.com/fcensor-data/FkCensorData).

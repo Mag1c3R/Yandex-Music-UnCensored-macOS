@@ -1,15 +1,19 @@
 'use strict';
-// Self-update of the macOS port from GitHub releases (main process).
-// Checks Mag1c3R/Yandex-Music-UnCensored-macOS on start and every 6 hours, downloads
-// the release .pkg, verifies its SHA-256 against GitHub's asset digest and opens it
-// in the standard macOS Installer (one confirmation: the administrator password).
+// Self-update of the desktop mod from GitHub releases (main process).
+// Checks the release repository of this platform on start and every 6 hours,
+// downloads the installer, verifies its SHA-256 against GitHub's asset digest and
+// opens it: macOS — the .pkg in the standard Installer; Windows — Setup.exe, after
+// which Yandex Music quits so the setup can update the mod in its files.
 // No helper apps or background agents.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const REPO = 'Mag1c3R/Yandex-Music-UnCensored-macOS';
-const ASSET = 'Yandex-Music-UnCensored-macOS.pkg';
+const WINDOWS = process.platform === 'win32';
+const REPO = WINDOWS ? 'Mag1c3R/Yandex-Music-UnCensored-Windows' : 'Mag1c3R/Yandex-Music-UnCensored-macOS';
+const ASSET = WINDOWS ? 'YandexMusic-UnCensored-Setup.exe' : 'Yandex-Music-UnCensored-macOS.pkg';
+const EXT = WINDOWS ? '.exe' : '.pkg';
+const UA = WINDOWS ? 'YMUC-Windows' : 'YMUC-macOS';
 const INTERVAL = 6 * 60 * 60 * 1000;
 const MAX_SIZE = 64 * 1024 * 1024;
 
@@ -39,7 +43,7 @@ function createUpdater(electron, { fetchImpl = globalThis.fetch, notify = () => 
     state.checking = true; state.error = ''; changed();
     try {
       const res = await fetchImpl(`https://api.github.com/repos/${REPO}/releases/latest`, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'YMUC-macOS' },
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': UA },
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) throw Error('GitHub ответил ' + res.status);
@@ -70,7 +74,7 @@ function createUpdater(electron, { fetchImpl = globalThis.fetch, notify = () => 
     if (!release.sha256) { state.error = 'В релизе нет контрольной суммы, обновите вручную со страницы релиза.'; changed(); return snapshot(); }
     state.installing = true; state.error = ''; state.stage = 'Скачиваем ' + release.version + '…'; changed();
     try {
-      const res = await fetchImpl(release.url, { headers: { 'User-Agent': 'YMUC-macOS' }, signal: AbortSignal.timeout(120000) });
+      const res = await fetchImpl(release.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
       if (!res.ok) throw Error('загрузка: ' + res.status);
       const final = new URL(res.url || release.url);
       if (final.protocol !== 'https:' || !allowedHost(final.hostname)) throw Error('неожиданный адрес загрузки');
@@ -80,12 +84,18 @@ function createUpdater(electron, { fetchImpl = globalThis.fetch, notify = () => 
       if (hash !== release.sha256) throw Error('контрольная сумма не совпала');
       const dir = path.join(electron.app.getPath('temp'), 'ymuc-update');
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-      for (const f of fs.readdirSync(dir)) if (f.endsWith('.pkg')) try { fs.unlinkSync(path.join(dir, f)); } catch {}
-      const file = path.join(dir, `Yandex-Music-UnCensored-${release.version}.pkg`);
+      for (const f of fs.readdirSync(dir)) if (f.endsWith(EXT)) try { fs.unlinkSync(path.join(dir, f)); } catch {}
+      const file = path.join(dir, `Yandex-Music-UnCensored-${release.version}${EXT}`);
       fs.writeFileSync(file, data, { mode: 0o600 });
       const err = await electron.shell.openPath(file);
       if (err) throw Error(err);
-      state.stage = 'Открыт установщик ' + release.version + '. После установки закройте Яндекс Музыку (⌘Q) и откройте «Яндекс Музыка UnCensored».';
+      if (WINDOWS) {
+        // The setup can only change the app's files while Yandex Music is closed.
+        state.stage = 'Открыт установщик ' + release.version + '. Яндекс Музыка сейчас закроется: в установщике нажмите «Обновить мод».';
+        setTimeout(() => { try { electron.app.quit(); } catch {} }, 2500);
+      } else {
+        state.stage = 'Открыт установщик ' + release.version + '. После установки закройте Яндекс Музыку (⌘Q) и откройте «Яндекс Музыка UnCensored».';
+      }
     } catch (e) {
       state.stage = '';
       state.error = 'Обновление не установлено: ' + (e && e.message || e);

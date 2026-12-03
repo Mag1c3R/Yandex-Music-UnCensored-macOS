@@ -7,7 +7,7 @@ const C=require('./core.js');
 const EXTRAS=C.supplementalCatalog(require('./supplemental.js'));
 const LEGACY='https://raw.githubusercontent.com/Hazzz895/FckCensorData/refs/heads/main/';
 const V2='https://raw.githubusercontent.com/fcensor-data/FkCensorData/refs/heads/main/';
-const OWN='https://raw.githubusercontent.com/Iakovyt/Yandex-Music-UnCensored-Data/refs/heads/main/';
+const OWN='https://raw.githubusercontent.com/Mag1c3R/Yandex-Music-UnCensored-Data/refs/heads/main/';
 const SOURCES=new Set([LEGACY+'list.json',V2+'list_v2.json',LEGACY+'README.md',V2+'README.md',OWN+'index.json',OWN+'catalog.json']);
 const TTL=6*60*60*1000, PARTIAL_TTL=5*60*1000, RETRY=60000;
 const MAX_AUDIO=24*1024*1024, MAX_CATALOG=2*1024*1024, MAX_STORAGE=24*1024*1024, CACHE_VERSION=2;
