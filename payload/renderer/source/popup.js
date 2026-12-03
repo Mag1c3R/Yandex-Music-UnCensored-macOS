@@ -91,6 +91,8 @@ $('enabled').addEventListener('change',async event=>{
   // consent for external sources; switching off always revokes it.
   if(value&&event?.isTrusted!==true){$('enabled').checked=combinedOn();return}
   if(prefs.allowExternalSources!==value)await savePref('allowExternalSources',value);
+  // Saving the preference triggers a status refresh; wait for it so the toggle is not dropped.
+  for(let i=0;(busy||opening)&&i<200;i++)await new Promise(r=>setTimeout(r,50));
   if(last.enabled!==value)await run({type:'toggle',enabled:value});
   else run({type:'status'});
 });

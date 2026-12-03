@@ -7,7 +7,7 @@
 # Needs Xcode Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="0.4.2.5"
+VERSION="0.4.2.6"
 LAUNCHER="Яндекс Музыка UnCensored.app"
 SETUP="YMUC Setup.app"
 rm -rf build && mkdir -p build/obj
