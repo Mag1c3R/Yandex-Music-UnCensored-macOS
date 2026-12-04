@@ -209,6 +209,14 @@
   function isPlayable(o,key){return !!(o&&typeof o==='object'&&!o.error&&(!o.trackId||id(o.trackId)===id(key))&&(typeof o.url==='string'&&o.url||Array.isArray(o.urls)&&o.urls.some(u=>typeof u==='string'&&u)))}
   function replacement(old,key,url){return {trackId:old.trackId??String(key),realId:old.realId??String(key),codec:'mp3',bitrate:320,transport:'raw',quality:old.quality||'hq',gain:false,urls:[url],url}}
   function replaceSingle(o,key,url){const k=infoField(o);return k&&id(key)&&typeof url==='string'&&url.startsWith('blob:')&&isPlayable(o[k],key)?{...o,[k]:replacement(o[k],key,url)}:o}
+  // «Скачать» in the desktop app stores only encrypted files («encraw» + an AES-CTR key) and
+  // refuses anything else. Same audio, encrypted by the page itself with a key it made.
+  function encryptedReplacement(old,key,url,hexKey){return {...replacement(old&&typeof old==='object'?old:{},key,url),transport:'encraw',key:hexKey}}
+  function replaceForDownload(o,key,url,hexKey){
+    if(!id(key)||typeof url!=='string'||!url.startsWith('blob:')||typeof hexKey!=='string'||!/^[0-9a-f]{32}$/.test(hexKey))return o;
+    const k=infoField(o)||'downloadInfo',base=o&&typeof o==='object'&&!o.error?o:{};
+    return {...base,[k]:encryptedReplacement(base[k],key,url,hexKey)}
+  }
   function replaceBatch(o,map){const k=batchField(o);if(!k)return o;let changed=false;const result=o[k].map(entry=>{const key=id(entry?.trackId),url=map.get(key);if(!url||!String(url).startsWith('blob:')||!isPlayable(entry,key))return entry;changed=true;return replacement(entry,key,url)});return changed?{...o,[k]:result}:o}
-  return Object.freeze({id,synthetic,allowedUrl,audioUrl,catalog,projectIndex,projectCatalog,supplementalCatalog,v2Catalog,v2Meta,markdownNames,mergeCatalog,searchIndex,audioType,infoField,batchField,isPlayable,replaceSingle,replaceBatch});
+  return Object.freeze({id,synthetic,allowedUrl,audioUrl,catalog,projectIndex,projectCatalog,supplementalCatalog,v2Catalog,v2Meta,markdownNames,mergeCatalog,searchIndex,audioType,infoField,batchField,isPlayable,replaceSingle,replaceForDownload,replaceBatch});
 });

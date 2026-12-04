@@ -320,6 +320,17 @@ function createService({storagePath,fetchImpl=globalThis.fetch,networkMode='node
     lastAudio={state,code,origin,checkedAt:Date.now()};
     return {ok:false,code,error:explain(code)};
   }
+  // The native Android client streams the audio itself (progressively, no whole-file deadline):
+  // it needs only the checked source URLs, with the same consent and catalogue rules as audio().
+  async function sources(id){
+    if(!prefs.enabled)return reportAudio('failed','disabled');
+    const cat=await load(false,true);
+    if(!prefs.enabled)return reportAudio('failed','disabled');
+    if(!cat)return reportAudio('failed','catalog-loading');
+    const urls=audioCandidates(cat,id);
+    if(!urls.length)return reportAudio('failed',!prefs.allowExternalSources&&cat?.index.has(id)?'external-disabled':'not-listed');
+    return {ok:true,urls};
+  }
   async function audio(id){
     if(!prefs.enabled)return reportAudio('failed','disabled');
     const deadline=performance.now()+6500,gen=generation;
@@ -367,6 +378,7 @@ function createService({storagePath,fetchImpl=globalThis.fetch,networkMode='node
       if(msg.type==='toggle'&&fields('type','enabled')&&typeof msg.enabled==='boolean'){await set({enabled:msg.enabled});return await summary()}
       if(msg.type==='search'&&fields('type','query')&&typeof msg.query==='string'&&msg.query.length<=320)return await search(msg.query);
       if(msg.type==='audio'&&fields('type','id')&&validID(msg.id))return await audio(msg.id);
+      if(msg.type==='sources'&&fields('type','id')&&validID(msg.id))return await sources(msg.id);
       return bad;
     }catch(error){const code=codeOf(error);return {ok:false,code,error:explain(code)}}
   }
