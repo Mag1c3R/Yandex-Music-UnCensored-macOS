@@ -2,7 +2,12 @@
 
 Неофициальный порт мода [Yandex-Music-UnCensored](https://github.com/Iakovyt/Yandex-Music-UnCensored) на macOS 13+ (Apple Silicon и Intel). Мод встраивается в уже установленную «Яндекс Музыку.app». Отдельный клиент и профиль не создаются.
 
-![Панель мода (скриншот из оригинальной версии)](preview.webp)
+![Альбом, где Яндекс Музыка не даёт слушать треки: с модом они обычные и играют](docs/album.webp)
+
+<p align="center">
+  <img src="docs/panel.webp" width="49%" alt="Панель мода">
+  <img src="docs/restored.webp" width="49%" alt="Восстановленные треки">
+</p>
 
 ## Автор оригинала
 
