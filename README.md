@@ -1,6 +1,6 @@
 # Yandex-Music-UnCensored Desktop — macOS
 
-Неофициальный порт мода [Yandex-Music-UnCensored](https://github.com/Iakovyt/Yandex-Music-UnCensored) на macOS 13+ (Apple Silicon и Intel). Мод встраивается в уже установленную «Яндекс Музыку.app». Отдельный клиент и профиль не создаются.
+Неофициальный мод Yandex-Music-UnCensored для macOS 13+ (Apple Silicon и Intel). Мод встраивается в уже установленную «Яндекс Музыку.app». Отдельный клиент и профиль не создаются.
 
 ![Альбом, где Яндекс Музыка не даёт слушать треки: с модом они обычные и играют](docs/album.webp)
 
@@ -9,13 +9,7 @@
   <img src="docs/restored.webp" width="49%" alt="Восстановленные треки">
 </p>
 
-## Автор оригинала
-
-Мод придумал и написал **[Iakovyt](https://github.com/Iakovyt)**. Этот репозиторий — только порт на macOS.
-
-- [Iakovyt/Yandex-Music-UnCensored](https://github.com/Iakovyt/Yandex-Music-UnCensored) — оригинальное расширение для Chrome;
-- [Iakovyt/Yandex-Music-UnCensored-Desktop](https://github.com/Iakovyt/Yandex-Music-UnCensored-Desktop) — версия для Windows 0.4.2 beta, на которой основан этот порт;
-- [Iakovyt/Yandex-Music-UnCensored-Data](https://github.com/Iakovyt/Yandex-Music-UnCensored-Data) — каталог треков.
+## Источники
 
 База треков этой версии — [Mag1c3R/Yandex-Music-UnCensored-Data](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Data). Тот же мод для Windows — [Mag1c3R/Yandex-Music-UnCensored-Windows](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Windows).
 

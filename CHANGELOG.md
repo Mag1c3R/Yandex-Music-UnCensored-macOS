@@ -38,7 +38,7 @@
 
 ## 0.4.2.5
 
-- База треков («Наша база») теперь берётся из [Mag1c3R/Yandex-Music-UnCensored-Data](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Data), как в расширении: только треки, у которых аудиофайл реально есть в источнике, обновляется сама раз в 6 часов. Раньше мод брал базу Iakovyt.
+- База треков («Наша база») теперь берётся из [Mag1c3R/Yandex-Music-UnCensored-Data](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Data), как в расширении: только треки, у которых аудиофайл реально есть в источнике, обновляется сама раз в 6 часов.
 - Появилась [версия для Windows](https://github.com/Mag1c3R/Yandex-Music-UnCensored-Windows) с тем же модом.
 
 ## 0.4.2.4
