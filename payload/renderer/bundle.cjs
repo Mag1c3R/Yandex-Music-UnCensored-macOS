@@ -5,6 +5,7 @@ const {isMusicLocation,canBridge,sameMusicOrigin,createDesktopChrome}=require('.
 const {attachPrivateStyles,makePopupNode,installEditableKeyShield}=require('./desktop-settings.cjs');
 const {trackIdFromNativeUrl,readDesktopTrackIdentity}=require('./desktop-track.cjs');
 const {runRendererComponent,createPlayerMonitor}=require('./desktop-health.cjs');
+const {mountYamucNotice,yamucNoticeCSS}=require('./desktop-yamuc.cjs');
 const read=name=>fs.readFileSync(path.join(__dirname,'source',name),'utf8');
 const readOwn=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const helper=fn=>fn.toString()+'\n';
@@ -127,6 +128,11 @@ function buildSettings(){
     if(document.documentElement)runRendererComponent(rendererComponents,'settings',mountSettings);else document.addEventListener('DOMContentLoaded',()=>runRendererComponent(rendererComponents,'settings',mountSettings),{once:true});
   `;
 }
+// macOS only; on Windows the bundle stays as it was.
+function buildYamucNotice(){
+  if(process.platform!=='darwin')return '';
+  return helper(mountYamucNotice)+'runRendererComponent(rendererComponents,"yamuc-notice",()=>mountYamucNotice(globalThis.__YMUC_DESKTOP_API__,'+JSON.stringify(yamucNoticeCSS)+'));\n';
+}
 function buildRendererIsolatedBundle(){
   // Never run this script in world 0. Only this world receives a narrow IPC
   // adapter; the original bridge's ID-only postMessage remains the sole page
@@ -139,6 +145,6 @@ function buildRendererIsolatedBundle(){
     'const chrome=createDesktopChrome(globalThis.__YMUC_DESKTOP_API__,location);\n'+
     'const rendererComponents=Object.create(null), playerMonitor=createPlayerMonitor(location);\n'+
     'if(canBridge(location)){runRendererComponent(rendererComponents,"bridge",()=>{'+script('bridge.js')+'})}else rendererComponents.bridge="origin";\n'+
-    source.map(name=>'runRendererComponent(rendererComponents,'+JSON.stringify(name.replace(/\.js$/,''))+',()=>{'+script(name)+'});\n').join('')+buildSettings()+'\n})();';
+    source.map(name=>'runRendererComponent(rendererComponents,'+JSON.stringify(name.replace(/\.js$/,''))+',()=>{'+script(name)+'});\n').join('')+buildSettings()+buildYamucNotice()+'\n})();';
 }
 module.exports={buildRendererMainBundle,buildRendererIsolatedBundle,buildRendererCSS};

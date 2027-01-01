@@ -226,6 +226,10 @@ function install(options = {}) {
       );
       serviceReady = true;
       record('initialization-ready');
+      if (process.platform === 'darwin' && electron.ipcMain) {
+        try { require('./yamuc-notice.cjs').register(electron, validateEvent); }
+        catch { record('yamuc-notice-failed'); }
+      }
       // Recover when an independently registered window already exists (a
       // post-ready host, for example). No forced reloads: Electron may require
       // an ordinary user restart if its document predates session registration.

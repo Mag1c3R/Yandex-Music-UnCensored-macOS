@@ -46,6 +46,10 @@
         ipcRenderer.on('ymuc:changed', listener);
         return () => ipcRenderer.removeListener('ymuc:changed', listener);
       },
+      // macOS only: the «Вышел YaMUC для macOS» card (yamuc-notice.cjs).
+      ...(process.platform === 'darwin' ? {
+        yamucNotice: action => ipcRenderer.invoke('ymuc:yamuc-notice', action),
+      } : {}),
     }));
   } catch {
     // Older/unsupported execution environments fail closed; stock app still runs.
